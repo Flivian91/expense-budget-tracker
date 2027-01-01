@@ -20,14 +20,17 @@ class Expense:
     def _validate_description(self) -> None:
         if not isinstance(self.description, str):
             raise TypeError("Description must be a string.")
+        
         cleaned = self.description.strip()
         if not cleaned:
             raise ValueError("Description cannot be empty.")
+        
         object.__setattr__(self, "description", cleaned)
 
     def _validate_amount(self) -> None:
         if isinstance(self.amount, bool):
             raise TypeError("Amount cannot be a boolean.")
+        
         try:
             decimal_value = (
                 self.amount
@@ -44,11 +47,16 @@ class Expense:
             raise ValueError("Amount must be greater than zero.")
 
         normalized_value = decimal_value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        
         object.__setattr__(self, "amount", normalized_value)
 
     def _validate_category(self) -> None:
-        if not isinstance(self.category, str) or not self.category.strip():
-            raise ValueError("Category must be a non-empty string.")
+        if not isinstance(self.category, str):
+            raise TypeError("Category must be a string.")
+        
+        if not self.category.strip():
+            raise ValueError("Category cannot be empty.")
+        
         object.__setattr__(self, "category", self.category.strip().lower())
 
     def to_dict(self) -> dict:
@@ -64,4 +72,33 @@ class Expense:
             ),
             "created_at": self.created_at.isoformat(),
         }
+        
+        
+# Budget model
+@dataclass(frozen=True)
+class Budget:
+    year: int
+    month: int
+    limit_amount: Decimal
+    
+    def __post_init__(self) -> None:
+        self._validate_year()
+    
+    def _validate_year(self):
+        if type(self.year) is not int:
+            raise TypeError("Year must be an integer.")
+        
+        if len(str(self.year)) != 4:
+            raise ValueError("Year must contain 4 values")
 
+        object.__setattr__(self, "year", self.year)
+    def _validate_month(self):
+        pass
+    
+    def _validate_limit_amount(self):
+        pass
+    
+budget = Budget(2000, 12, 3400)
+budget.year = 1999
+
+print(budget.year)
